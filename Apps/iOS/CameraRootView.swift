@@ -26,6 +26,8 @@ struct CameraRootView: View {
             onSharePost: { controller.postStory() },
             isChatsPresented: controller.isChatsPresented,
             onNewStory: { controller.isChatsPresented = false },
+            onCloseCamera: { controller.closeCamera() },
+            chatsAnimatesUpload: controller.chatsAnimatesUpload,
             storyImage: controller.storyImage.map { Image(uiImage: $0) }
         ) {
             CameraSurface(

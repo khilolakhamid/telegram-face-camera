@@ -35,6 +35,8 @@ final class CameraController: ObservableObject {
     @Published var isShareSheetPresented = false
     /// Список чатов после «Post Story».
     @Published var isChatsPresented = false
+    /// Чаты открыты после «Post Story» (кольцо загрузки), а не крестиком с камеры.
+    @Published private(set) var chatsAnimatesUpload = true
     /// Опубликованный снимок — только в памяти, для просмотра «My Story».
     @Published private(set) var storyImage: UIImage?
 
@@ -115,8 +117,17 @@ final class CameraController: ObservableObject {
     /// Снимок нигде не сохраняется.
     func postStory() {
         storyImage = capturedImage
+        chatsAnimatesUpload = true
         isChatsPresented = true
         discardCapture()
+    }
+
+    /// Крестик на живой камере: ничего не снято и не выложено — просто закрыть камеру и открыть чаты.
+    /// Если история уже выложена раньше, «My Story» видна сразу, без загрузки; иначе её нет.
+    func closeCamera() {
+        guard capturePhase == .camera else { return }
+        chatsAnimatesUpload = false
+        isChatsPresented = true
     }
 
     /// «Назад» на экране после съёмки: снимок забывается, снова живая камера.

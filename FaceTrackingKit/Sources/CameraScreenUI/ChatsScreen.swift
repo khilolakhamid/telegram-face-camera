@@ -9,12 +9,22 @@ import SwiftUI
 public struct ChatsScreen: View {
     let storyImage: Image?
     let onNewStory: () -> Void
-    @State private var uploadStart = Date()
+    let showsMyStory: Bool
+    @State private var uploadStart: Date
     @State private var isViewingStory = false
 
-    public init(storyImage: Image? = nil, onNewStory: @escaping () -> Void = {}) {
+    /// - Parameters:
+    ///   - storyImage: опубликованный снимок (только в памяти) для просмотра своей истории.
+    ///   - showsMyStory: показывать ли «My Story» над поиском. Без неё поиск и чаты стоят на исходных местах
+    ///     (как на скриншоте IMG_4764) — так экран открывается крестиком с камеры, пока история не выложена.
+    ///   - animatesUpload: `true` — кольцо загрузки (сразу после «Post Story»); `false` — история уже выложена,
+    ///     сразу полное кольцо и подпись «My Story».
+    ///   - onNewStory: кнопка новой истории — снова камера.
+    public init(storyImage: Image? = nil, showsMyStory: Bool = true, animatesUpload: Bool = true, onNewStory: @escaping () -> Void = {}) {
         self.storyImage = storyImage
+        self.showsMyStory = showsMyStory
         self.onNewStory = onNewStory
+        _uploadStart = State(initialValue: animatesUpload ? Date() : .distantPast)
     }
 
     private static let blue = Color(red: 59 / 255, green: 134 / 255, blue: 247 / 255)
@@ -54,7 +64,7 @@ public struct ChatsScreen: View {
         let right = size.width - Self.designWidth          // сдвиг для элементов у правого края
         let center = right / 2                             // сдвиг для элементов по центру
         let tabDY = size.height - Self.designHeight        // панель вкладок — от низа экрана
-        let ly = dy + 93                                   // поиск и чаты — ниже «моей истории»
+        let ly = dy + (showsMyStory ? 93 : 0)             // поиск и чаты — ниже «моей истории», если она есть
         return ZStack(alignment: .topLeading) {
             Color.white
 
@@ -76,10 +86,12 @@ public struct ChatsScreen: View {
             icon(.chatsCompose, color: .white, size: 31.66).place(x: 339 + right, y: 70 + dy)
 
             // Моя история над поиском: аватар, кольцо-загрузка и подпись («Uploading…», потом «My Story»).
-            MyStoryUpload(start: uploadStart)
-                .contentShape(Rectangle())
-                .onTapGesture { withAnimation(.timingCurve(0.32, 0.72, 0, 1, duration: 0.32)) { isViewingStory = true } }
-                .place(x: 165.83 + center, y: 118 + dy)
+            if showsMyStory {
+                MyStoryUpload(start: uploadStart)
+                    .contentShape(Rectangle())
+                    .onTapGesture { withAnimation(.timingCurve(0.32, 0.72, 0, 1, duration: 0.32)) { isViewingStory = true } }
+                    .place(x: 165.83 + center, y: 118 + dy)
+            }
 
             // Поиск.
             RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Color(white: 239 / 255))

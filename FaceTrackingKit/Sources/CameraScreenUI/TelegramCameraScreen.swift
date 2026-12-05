@@ -29,6 +29,8 @@ public struct TelegramCameraScreen<Surface: View, Overlay: View>: View {
     private let onSharePost: () -> Void
     private let isChatsPresented: Bool
     private let onNewStory: () -> Void
+    private let onCloseCamera: () -> Void
+    private let chatsAnimatesUpload: Bool
     private let storyImage: Image?
     @State private var flashOpacity: Double = 0
     private let surface: Surface
@@ -54,6 +56,8 @@ public struct TelegramCameraScreen<Surface: View, Overlay: View>: View {
     ///   - onEditorNext / onShareClose / onSharePost: NEXT, крестик окна, «Post Story».
     ///   - isChatsPresented: показан ли список чатов (появляется после «Post Story», под уезжающим окном).
     ///   - onNewStory: кнопка новой истории на экране чатов — снова камера.
+    ///   - onCloseCamera: крестик на живой камере (ничего не снято) — закрыть камеру и открыть чаты.
+    ///   - chatsAnimatesUpload: чаты открыты после «Post Story» (кольцо загрузки), а не крестиком с камеры.
     ///   - storyImage: опубликованный снимок (только в памяти) — показывается по нажатию на «My Story».
     ///   - surface: видеоповерхность камеры.
     ///   - overlay: слой поверх видео, обрезается по той же форме.
@@ -78,6 +82,8 @@ public struct TelegramCameraScreen<Surface: View, Overlay: View>: View {
         onSharePost: @escaping () -> Void = {},
         isChatsPresented: Bool = false,
         onNewStory: @escaping () -> Void = {},
+        onCloseCamera: @escaping () -> Void = {},
+        chatsAnimatesUpload: Bool = true,
         storyImage: Image? = nil,
         @ViewBuilder surface: () -> Surface,
         @ViewBuilder overlay: () -> Overlay
@@ -102,6 +108,8 @@ public struct TelegramCameraScreen<Surface: View, Overlay: View>: View {
         self.onSharePost = onSharePost
         self.isChatsPresented = isChatsPresented
         self.onNewStory = onNewStory
+        self.onCloseCamera = onCloseCamera
+        self.chatsAnimatesUpload = chatsAnimatesUpload
         self.storyImage = storyImage
         self.surface = surface()
         self.overlay = overlay()
@@ -178,8 +186,8 @@ public struct TelegramCameraScreen<Surface: View, Overlay: View>: View {
             .allowsHitTesting(capturePhase == .camera)
             .animation(.easeInOut(duration: 0.2), value: capturePhase)
 
-            // Закрыть: на экране описания работает как «назад».
-            Button(action: { if capturePhase > .camera { onEditorBack() } }) {
+            // Закрыть: на живой камере — закрыть камеру и перейти к чатам; на экране описания — «назад».
+            Button(action: { if capturePhase > .camera { onEditorBack() } else { onCloseCamera() } }) {
                 CameraIcon.close.image.resizable().aspectRatio(contentMode: .fit)
                     .foregroundColor(.white)
                     .frame(width: M.closeFrame.width, height: M.closeFrame.height)
@@ -230,7 +238,8 @@ public struct TelegramCameraScreen<Surface: View, Overlay: View>: View {
                 .scaleEffect(isShareSheetPresented ? 0.93 : 1, anchor: UnitPoint(x: 0.5, y: cameraTop / max(height, 1)))
             // Список чатов: появляется после «Post Story» под окном, которое уезжает вниз.
             if isChatsPresented {
-                ChatsScreen(storyImage: storyImage, onNewStory: onNewStory)
+                ChatsScreen(storyImage: storyImage, showsMyStory: storyImage != nil,
+                            animatesUpload: chatsAnimatesUpload, onNewStory: onNewStory)
                     .frame(width: width, height: height)
                     .transition(.opacity.animation(.easeInOut(duration: 0.35)))
             }
@@ -387,6 +396,8 @@ public extension TelegramCameraScreen where Overlay == EmptyView {
         onSharePost: @escaping () -> Void = {},
         isChatsPresented: Bool = false,
         onNewStory: @escaping () -> Void = {},
+        onCloseCamera: @escaping () -> Void = {},
+        chatsAnimatesUpload: Bool = true,
         storyImage: Image? = nil,
         @ViewBuilder surface: () -> Surface
     ) {
@@ -411,6 +422,8 @@ public extension TelegramCameraScreen where Overlay == EmptyView {
             onSharePost: onSharePost,
             isChatsPresented: isChatsPresented,
             onNewStory: onNewStory,
+            onCloseCamera: onCloseCamera,
+            chatsAnimatesUpload: chatsAnimatesUpload,
             storyImage: storyImage,
             surface: surface
         ) {
