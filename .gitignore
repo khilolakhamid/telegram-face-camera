@@ -1,0 +1,15 @@
+# Тестовое видео — только локально, никогда не коммитить.
+*.mp4
+*.MP4
+*.mov
+*.MOV
+*.m4v
+TestMedia/
+
+# Xcode / SwiftPM
+.DS_Store
+xcuserdata/
+DerivedData/
+.build/
+.swiftpm/
+*.xcuserstate

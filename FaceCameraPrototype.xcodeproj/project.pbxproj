@@ -1,0 +1,327 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 60;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		C411757334070C783176D9DF /* FaceCameraApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10FF6E545153F2114F96C962 /* FaceCameraApp.swift */; };
+		36A582205FF6B6A9F086AA1F /* CameraRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27E13B5306855AB4F6721AC3 /* CameraRootView.swift */; };
+		96BC4BD68E4B9121724D01E9 /* CameraController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7A1ED4ED058895CDF6396AF /* CameraController.swift */; };
+		59C74D31409A2234176658E7 /* CameraSurface.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA44AC201114DC1D758EDD34 /* CameraSurface.swift */; };
+		773084D3155D88DF94AA3173 /* FilteredFrameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8B535474DA280C1EB9782A9 /* FilteredFrameView.swift */; };
+		2BF5F1F430A4F4CAB8A066CE /* FaceTrackingCore in Frameworks */ = {isa = PBXBuildFile; productRef = 4938BA4AE083CC73FDFBCC1D /* FaceTrackingCore */; };
+		DF522E4A20F9938EF9B335F1 /* CameraScreenUI in Frameworks */ = {isa = PBXBuildFile; productRef = 083EDC147D7A32AEC7E5C442 /* CameraScreenUI */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		10FF6E545153F2114F96C962 /* FaceCameraApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FaceCameraApp.swift; sourceTree = "<group>"; };
+		27E13B5306855AB4F6721AC3 /* CameraRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraRootView.swift; sourceTree = "<group>"; };
+		A7A1ED4ED058895CDF6396AF /* CameraController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraController.swift; sourceTree = "<group>"; };
+		BA44AC201114DC1D758EDD34 /* CameraSurface.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraSurface.swift; sourceTree = "<group>"; };
+		B8B535474DA280C1EB9782A9 /* FilteredFrameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilteredFrameView.swift; sourceTree = "<group>"; };
+		A8688FCA270B7D18D858AD9F /* FaceCamera.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FaceCamera.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C93B50687CCA325E43FBE332 /* FaceTrackingKit */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = FaceTrackingKit; sourceTree = "<group>"; };
+		3905D7917F2B3429490B01CF /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		2C60F8A92BB86F914170719F /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2BF5F1F430A4F4CAB8A066CE /* FaceTrackingCore in Frameworks */,
+				DF522E4A20F9938EF9B335F1 /* CameraScreenUI in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		FAD58DE7366495DB4650CFEF = {
+			isa = PBXGroup;
+			children = (
+				3905D7917F2B3429490B01CF /* README.md */,
+				C93B50687CCA325E43FBE332 /* FaceTrackingKit */,
+				732878D6D1963C406E771352 /* Apps */,
+				86024CAD1E83101D97359D73 /* Products */,
+				17D4474801E7FB00E1C94899 /* Frameworks */,
+			);
+			sourceTree = "<group>";
+		};
+		732878D6D1963C406E771352 /* Apps */ = {
+			isa = PBXGroup;
+			children = (
+				AE736DE0C412C37EFBB18551 /* iOS */,
+			);
+			path = Apps;
+			sourceTree = "<group>";
+		};
+		AE736DE0C412C37EFBB18551 /* iOS */ = {
+			isa = PBXGroup;
+			children = (
+				10FF6E545153F2114F96C962 /* FaceCameraApp.swift */,
+				27E13B5306855AB4F6721AC3 /* CameraRootView.swift */,
+				A7A1ED4ED058895CDF6396AF /* CameraController.swift */,
+				BA44AC201114DC1D758EDD34 /* CameraSurface.swift */,
+				B8B535474DA280C1EB9782A9 /* FilteredFrameView.swift */,
+			);
+			path = iOS;
+			sourceTree = "<group>";
+		};
+		86024CAD1E83101D97359D73 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A8688FCA270B7D18D858AD9F /* FaceCamera.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		17D4474801E7FB00E1C94899 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		E1B37CB2F1D11980B2CECF9C /* FaceCamera */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B2CB441BD0E3F481E8353305 /* Build configuration list for PBXNativeTarget "FaceCamera" */;
+			buildPhases = (
+				311811642756C8CEA6C112DD /* Sources */,
+				2C60F8A92BB86F914170719F /* Frameworks */,
+				78D0C0407797A3B9C9525F4A /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = FaceCamera;
+			packageProductDependencies = (
+				4938BA4AE083CC73FDFBCC1D /* FaceTrackingCore */,
+				083EDC147D7A32AEC7E5C442 /* CameraScreenUI */,
+			);
+			productName = FaceCamera;
+			productReference = A8688FCA270B7D18D858AD9F /* FaceCamera.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		46F86FAA6BBF9AC94A7E4595 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1500;
+				LastUpgradeCheck = 1500;
+				TargetAttributes = {
+					E1B37CB2F1D11980B2CECF9C = {
+						CreatedOnToolsVersion = 15.0;
+					};
+				};
+			};
+			buildConfigurationList = 01076EBF22530E406F54B419 /* Build configuration list for PBXProject "FaceCameraPrototype" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = ru;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				ru,
+				Base,
+			);
+			mainGroup = FAD58DE7366495DB4650CFEF;
+			packageReferences = (
+				715E1E3F015A64BA0327CAEF /* XCLocalSwiftPackageReference "FaceTrackingKit" */,
+			);
+			productRefGroup = 86024CAD1E83101D97359D73 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				E1B37CB2F1D11980B2CECF9C /* FaceCamera */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		78D0C0407797A3B9C9525F4A /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		311811642756C8CEA6C112DD /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C411757334070C783176D9DF /* FaceCameraApp.swift in Sources */,
+				36A582205FF6B6A9F086AA1F /* CameraRootView.swift in Sources */,
+				96BC4BD68E4B9121724D01E9 /* CameraController.swift in Sources */,
+				59C74D31409A2234176658E7 /* CameraSurface.swift in Sources */,
+				773084D3155D88DF94AA3173 /* FilteredFrameView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		6F0B85FC643AF9C218F627EA /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		1B05A9D10F61E514E88AF240 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		7103806E2758211564CC9157 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = FaceCamera;
+				INFOPLIST_KEY_NSCameraUsageDescription = "Камера нужна для отслеживания лица в реальном времени. Снимки и видео не сохраняются.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UIRequiresFullScreen = YES;
+				INFOPLIST_KEY_UIStatusBarStyle = UIStatusBarStyleLightContent;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UIViewControllerBasedStatusBarAppearance = NO;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.facecamera.prototype;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		485EDBA4B67516BAA6232ED0 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = FaceCamera;
+				INFOPLIST_KEY_NSCameraUsageDescription = "Камера нужна для отслеживания лица в реальном времени. Снимки и видео не сохраняются.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UIRequiresFullScreen = YES;
+				INFOPLIST_KEY_UIStatusBarStyle = UIStatusBarStyleLightContent;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UIViewControllerBasedStatusBarAppearance = NO;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.facecamera.prototype;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		01076EBF22530E406F54B419 /* Build configuration list for PBXProject "FaceCameraPrototype" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6F0B85FC643AF9C218F627EA /* Debug */,
+				1B05A9D10F61E514E88AF240 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B2CB441BD0E3F481E8353305 /* Build configuration list for PBXNativeTarget "FaceCamera" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7103806E2758211564CC9157 /* Debug */,
+				485EDBA4B67516BAA6232ED0 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		715E1E3F015A64BA0327CAEF /* XCLocalSwiftPackageReference "FaceTrackingKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = FaceTrackingKit;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		4938BA4AE083CC73FDFBCC1D /* FaceTrackingCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 715E1E3F015A64BA0327CAEF /* XCLocalSwiftPackageReference "FaceTrackingKit" */;
+			productName = FaceTrackingCore;
+		};
+		083EDC147D7A32AEC7E5C442 /* CameraScreenUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 715E1E3F015A64BA0327CAEF /* XCLocalSwiftPackageReference "FaceTrackingKit" */;
+			productName = CameraScreenUI;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 46F86FAA6BBF9AC94A7E4595 /* Project object */;
+}
