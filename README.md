@@ -1,193 +1,171 @@
-# Камера с отслеживанием лица — iOS (Swift)
+# telegram-face-camera
 
-Экран камеры по скриншоту-референсу, фронтальная камера iPhone, распознавание и отслеживание
-лица на Apple Vision.
+An iOS prototype of a **story camera with face tracking, skin retouch and colour filters** for Telegram on iPhone.
+The front camera finds and follows the face with Apple Vision; on top of it run blemish removal, skin smoothing
+and a colour filter with adjustable strength. A captured photo goes through the full story flow: caption screen,
+**Share Story** sheet, the chat list with an uploading story ring, and the story viewer.
 
-Что уже есть:
+> **This is a demonstration interface, not the official Telegram app.** It is not affiliated with or endorsed by
+> Telegram. It imitates the look of Telegram for iOS so the feature can be judged in a realistic setting. Some
+> materials (stickers, icons, avatars) come from the real Telegram app or from the owner — see [Assets](#assets).
 
-* ретушь кожи: удаление отдельных точек и сглаживание (две кнопки слева);
-* цветовой фильтр: ряд фильтров у кнопки съёмки и вертикальный ползунок силы справа;
-* съёмка кадра (только в памяти) → экран описания → окно «Share Story» → список чатов → просмотр своей истории.
+The screens are built at 1 : 1 scale from @3x reference screenshots: 393 × 852 pt.
 
-AR-масок пока нет. Проект не собирался в Xcode автором кода: перед первым запуском нужна проверка сборки.
+## Features
 
-## Структура
+- **Face tracking.** `VNDetectFaceRectanglesRequest` and `VNDetectFaceLandmarksRequest` on every frame: bounding
+  box, centre, roll / yaw / pitch and landmarks, a stable face id across frames, One Euro smoothing, and the face is
+  held for up to 6 frames if Vision loses it. Frames that arrive while the previous one is still processing are
+  skipped, so latency does not build up.
+- **Blemish removal** (first button on the left). Removes only isolated small spots on facial skin (forehead,
+  cheeks, nose, chin). Eyes, brows, lips, nostrils and hair are excluded. Each spot is filled from a narrow ring of
+  clean skin and the native skin texture is returned on top, so the fill does not show as a light patch. The mask
+  is accumulated between frames and follows the face; spots fade in and out in about 100–150 ms, with no flicker.
+- **Skin smoothing** (second button). An edge-preserving guided filter on luminance: small unevenness is evened
+  out, while the contours of the nose, lips, eyes and the shading that gives the face volume are kept. Part of the
+  finest texture (pores, grain) is returned, and the hue of the skin does not change. Independent of blemish
+  removal; when both are on, spots are removed first.
+- **Colour filter.** Warm pink-red tones and brighter lips without a separate lip mask, creamy highlights, and
+  shadows that lean very slightly into dark green. A 3 × 3 matrix plus per-channel tone curves, baked into a single
+  32³ `CIColorCube`, so it is one GPU pass. It is applied last and is included in the captured photo.
+- **Filter carousel.** With no filter, the shutter button looks as usual and filter circles sit to its right.
+  Swipe or tap to move a filter into the shutter: a thin white ring with the filter inside, and a translucent
+  **no filter** button appears on the left. Tapping the centre takes the photo.
+- **Filter strength slider.** A vertical slider on the right, centred on the camera area, visible only when a
+  filter is selected. At rest it is a white capsule; on touch it inflates into a clear glass bubble that magnifies
+  the track beneath it. Yellow fill, no labels or numbers.
+- **Capture animation.** The camera goes dark instantly, the shutter shrinks into a grey dot in 133 ms, the camera
+  controls dissolve with a blur and the caption screen appears — timed against a screen recording.
+- **Story flow.** Caption screen → **Share Story** sheet (light theme by default, dark theme kept) →
+  **Post Story** → the chat list with **My Story**: a spinning arc while uploading, then a full gradient ring, a
+  small bounce and the label changing from *Uploading…* to *My Story* → tap to open the story viewer with the
+  captured photo and a 5-second progress bar.
+- **Close button.** The **X** on the live camera closes it and opens the chat list. Without a posted story there
+  is no *My Story* row; after a story was posted it is shown with a full ring.
 
+**Privacy.** Nothing is saved: no photos, no videos, no result files. The captured photo lives in memory only.
+
+## Requirements
+
+- Xcode 15 or newer, iOS 16 or newer, an iPhone with a front camera.
+- One dependency, [lottie-spm](https://github.com/airbnb/lottie-spm) (animated stickers on the chat list),
+  resolved automatically by Swift Package Manager.
+
+## Run it
+
+1. Open `FaceCameraPrototype.xcodeproj`.
+2. Choose the **FaceCamera** scheme and set your Team under *Signing & Capabilities*.
+3. Run on an iPhone. The camera is front-facing, portrait and mirrored, like a selfie camera.
+
+**Simulator.** The simulator has no camera. For testing, set `FACE_TEST_VIDEO=/path/to/video.mp4` in
+*Edit Scheme → Run → Arguments*. It works in Debug builds only, and the video itself never becomes part of the
+project. `scripts/simulator_status_bar.sh` sets the simulator status bar to 9:41.
+
+**Debug overlay.** In Debug builds a layer shows what the tracker found (box, landmarks, angles). Release builds
+show the screen exactly as in the reference.
+
+The layout can also be previewed without a camera in the SwiftUI preview of `CameraRootView.swift`.
+
+## Project layout
+
+```text
+telegram-face-camera/
+├── FaceCameraPrototype.xcodeproj     the iOS app (scheme FaceCamera)
+├── Apps/iOS/                         app entry, root view, camera controller, video surfaces
+│   ├── CameraController.swift          state of the screen, frame pipeline, capture, story flow
+│   ├── CameraRootView.swift            connects the controller to the screens
+│   ├── CameraSurface.swift             camera preview / video surface
+│   └── FilteredFrameView.swift         Metal view for processed frames
+├── FaceTrackingKit/                  Swift package (iOS 16+)
+│   ├── Sources/FaceTrackingCore/       no UI: frame sources, tracking, image processing
+│   │   ├── FaceTracker.swift, TrackedFace.swift, OneEuroFilter.swift, AspectFillMapping.swift
+│   │   ├── CaptureFrameSource.swift      front camera frames
+│   │   ├── VideoFileFrameSource.swift    frames from a video file (Debug, simulator only)
+│   │   ├── BlemishRemover.swift          blemish removal (Core Image)
+│   │   ├── SkinSmoother.swift            skin smoothing (Core Image)
+│   │   └── ColorLookFilter.swift         colour filter with strength 0…1
+│   ├── Sources/CameraScreenUI/         SwiftUI screens, no platform code
+│   │   ├── TelegramCameraScreen.swift    the camera screen
+│   │   ├── FilterCarousel.swift          filter row around the shutter
+│   │   ├── FilterStrengthSlider.swift    glass strength slider
+│   │   ├── CaptureEditorBar.swift        caption screen controls
+│   │   ├── ShareStorySheet.swift         Share Story sheet (light / dark)
+│   │   ├── ChatsScreen.swift             chat list, My Story upload ring, story viewer
+│   │   ├── CameraScreenMetrics.swift     every size measured from the reference screenshot
+│   │   └── Resources/                    icons (SVG), avatars, stickers (Lottie JSON)
+│   └── Tests/FaceTrackingCoreTests/    unit tests
+└── scripts/simulator_status_bar.sh
 ```
-FaceCameraPrototype.xcodeproj    iOS-приложение (схема FaceCamera)
-FaceTrackingKit/                 Swift Package (только iOS 16+)
-  Sources/FaceTrackingCore/        трекинг лица (Vision) и источники кадров (AVFoundation)
-    FaceTracker.swift                распознавание, стабильный id, сглаживание, удержание
-    TrackedFace.swift                результат: рамка, центр, roll/yaw/pitch, ключевые точки
-    CaptureFrameSource.swift         кадры с камеры (портрет, зеркально)
-    VideoFileFrameSource.swift       кадры из видеофайла — только для симулятора в Debug
-    OneEuroFilter.swift, AspectFillMapping.swift, VideoFrame.swift
-    BlemishRemover.swift, SkinSmoother.swift   ретушь кожи (Core Image)
-    ColorLookFilter.swift            цветовой фильтр (CIColorCube) с силой 0…1
-  Sources/CameraScreenUI/          экраны (SwiftUI) + иконки из присланных SVG, Lottie-стикеры
-    TelegramCameraScreen.swift       экран камеры
-    FilterCarousel.swift             ряд фильтров у кнопки съёмки
-    FilterStrengthSlider.swift       ползунок силы фильтра
-    CaptureEditorBar.swift, ShareStorySheet.swift, ChatsScreen.swift
-  Tests/FaceTrackingCoreTests/     модульные тесты геометрии и фильтра
-Apps/iOS/                        приложение: App, экран, контроллер камеры, видеоповерхность
-scripts/simulator_status_bar.sh  9:41 в системной строке симулятора
+
+`FaceTrackingCore` knows nothing about the UI, and `CameraScreenUI` knows nothing about the camera: the screen gets
+a video surface and plain values (button states, selected filter, capture phase) and reports taps through closures.
+`CameraController` in the app connects the two.
+
+## Frame pipeline
+
+```text
+camera / video frame
+  → FaceTracker (Vision)                       face box, angles, landmarks
+  → BlemishRemover   (if on)                   isolated spots on facial skin
+  → SkinSmoother     (if on)                   edge-preserving smoothing
+  → ColorLookFilter  (if a filter is selected, × strength)
+  → FilteredFrameView                          shown on screen; the last shown frame is what gets captured
 ```
 
-Тестового видео в проекте и в пакете нет; `.gitignore` закрывает `*.mp4`, `*.mov`.
-Приложение ничего не сохраняет: ни фото, ни видео, ни файлы с результатами. Снимок живёт только в памяти.
+When every effect is off, the plain camera preview is shown and frames are not processed.
 
-Зависимости: только [lottie-spm](https://github.com/airbnb/lottie-spm) (стикеры на экране чатов), подтягивается SwiftPM.
+## Adding AR masks and effects
 
-**Материалы в репозитории.** В `Resources` лежат присланные иконки, стикеры и две фотографии для аватаров
-(`chats_avatar_me`, `chats_avatar_pavel`). Это материалы для прототипа: перед публикацией в открытом доступе
-их нужно заменить своими или убедиться, что на них есть права. Репозиторий лучше держать приватным.
+- **Data:** `CameraController.result` (`@Published FaceTrackingResult`) gives the box, centre, head angles and
+  landmarks for every frame.
+- **Screen coordinates:** `AspectFillMapping(imageSize:viewSize:)` converts frame points to points on the video
+  surface (the frame is shown aspect-fill).
+- **Layer:** `TelegramCameraScreen` has an `overlay` slot above the video, clipped to the camera area. The debug
+  `FaceOverlayView` lives there now; a mask goes in its place or next to it.
+- **ARKit:** for 3D masks with depth, `ARFaceTrackingConfiguration` (TrueDepth) can be added as another frame
+  source next to `CaptureFrameSource` without touching the screen.
+- **New colour filters:** add a look next to `ColorLookFilter` and another circle to `FilterCarousel`.
 
-## Запуск
-
-* Xcode 15+, схема **FaceCamera**, свой Team в Signing & Capabilities, запуск на iPhone.
-* Фронтальная камера, портрет, зеркальное изображение, как у селфи.
-* Системная строка настоящая (её рисует iOS). Для 9:41 в симуляторе: `scripts/simulator_status_bar.sh`.
-* В симуляторе камеры нет. Для проверки задайте в схеме переменную `FACE_TEST_VIDEO=/путь/к/видео.mp4`
-  (Edit Scheme → Run → Arguments). Работает только в Debug, сам файл в проект не попадает.
-* Отладочный слой (рамка, точки, углы) виден только в Debug. В Release экран точно как на референсе.
-* Вёрстку без камеры можно смотреть в SwiftUI Preview в `CameraRootView.swift`.
-
-## Трекинг в своём коде
+## Using the tracker in your own code
 
 ```swift
 import FaceTrackingCore
 
 let tracker = FaceTracker()
-tracker.onResult = { result in            // главная очередь, на каждый обработанный кадр
+tracker.onResult = { result in            // main queue, once per processed frame
     guard let face = result.primaryFace else { return }
-    face.boundingBox   // CGRect, доли кадра 0…1, начало — левый верхний угол
-    face.center        // CGPoint, доли кадра
-    face.roll; face.yaw; face.pitch   // радианы
-    face.landmarks     // глаза, брови, нос, губы, зрачки, контур
-    face.id            // стабильный между кадрами
+    face.boundingBox   // CGRect in frame fractions 0…1, origin at the top left
+    face.center        // CGPoint in frame fractions
+    face.roll; face.yaw; face.pitch   // radians
+    face.landmarks     // eyes, brows, nose, lips, pupils, contour
+    face.id            // stable between frames
 }
 ```
 
-Как работает: в каждом кадре `VNDetectFaceRectanglesRequest` (рамка и углы) и
-`VNDetectFaceLandmarksRequest` (ключевые точки), сопоставление с прошлым кадром (стабильный id),
-сглаживание One Euro, удержание лица до 6 кадров, если Vision его потерял. Кадры, пришедшие во время
-обработки предыдущего, пропускаются, поэтому задержка не копится.
+## Assets
 
-## Удаление несовершенств кожи
+- `FaceTrackingKit/Sources/CameraScreenUI/Resources/Stickers/`: animated stickers taken from Telegram (`.tgs`
+  converted to Lottie JSON).
+- `Resources/Icons.xcassets/tg_*`: interface icons from the owner's Telegram-style mock-ups.
+- `chats_avatar_pavel`: a public photo of Pavel Durov used as a chat avatar; `chats_avatar_me`: the owner's own
+  portrait used as the profile avatar.
 
-Кнопка слева в поле камеры, ровно по вертикальному центру области камеры (иконка из присланного 1.svg).
-Нажатие включает функцию: кнопка становится белым кругом с чёрной иконкой, как на примере. Повторное нажатие выключает.
+These files belong to Telegram and their authors and are used here only to demonstrate the feature.
 
-* `FaceTrackingCore/BlemishRemover.swift` — сама обработка на встроенных фильтрах Core Image (GPU).
-  Убирает только отдельные мелкие точки: пиксель темнее или краснее окружения, внутри маски кожи,
-  не на перепаде освещения и в пятне меньше заданного размера. Пятно заполняется цветом чистой
-  кожи из узкого кольца вокруг, не светлее средней кожи этого места (с веснушками), и поверх
-  возвращается родная текстура кожи с соседнего участка, поэтому заливка не выглядит светлым пятном. Остальная кожа не сглаживается. Точки убираются на всей коже лица (лоб, щёки, нос,
-  подбородок); из маски исключены только глаза, брови, губы и край ноздрей.
-* Волосы не затрагиваются: тёмные пряди внутри овала лица исключаются из маски с запасом,
-  ретушь не выходит за пределы кожи.
-* Маска кожи строится по точкам лица в каждом кадре, поэтому обработка следует за лицом.
-* `Apps/iOS/FilteredFrameView.swift` — показ обработанных кадров (Metal), пока функция включена.
-  Когда выключена, работает обычное превью камеры.
-* Защитная зона вокруг глаз: веки, складка века, мешочки и линии под глазами в ретушь не попадают.
-  Тонкие линии и складки отбрасываются в любом месте лица: убираются только точки.
-* Без скачков и мерцания: маска ретуши копится между кадрами и переносится вслед за лицом
-  (по глазам и подбородку); точка проявляется и гаснет плавно, примерно за 100–150 мс.
-  Уже видимая точка держится по вдвое более мягкому порогу, поэтому слабые точки не мигают.
-* Кнопка переключается с короткой пружинной анимацией: белый круг проявляется и вырастает, цвет иконки меняется.
-* Пороги — `BlemishRemover.Settings`.
+No test video is included: `.gitignore` excludes `*.mp4`, `*.mov` and `TestMedia/`.
 
-### Сглаживание кожи (вторая кнопка)
+## Tests
 
-Кнопка из присланного 2.svg стоит под кнопкой удаления точек; обе — одна вертикальная группа
-слева в поле камеры, по вертикальному центру области камеры (`CameraScreenMetrics.retouchButtonSpacing`).
-Функции включаются независимо, активное состояние и анимация — как у первой кнопки.
+Open `FaceTrackingKit/Package.swift` in Xcode, pick an iOS simulator and press ⌘U. The tests cover the aspect-fill
+mapping, the One Euro smoothing of face positions, face matching between frames (IoU, affine transform) and the
+colour filter (shadows turn dark green, zero strength leaves the frame unchanged).
 
-* `FaceTrackingCore/SkinSmoother.swift` — отдельная функция, не связана с `BlemishRemover`.
-  Сохраняющий края фильтр (guided filter по яркости): мелкие неровности и неоднородности
-  выравниваются, резкие перепады (контуры носа, губ, глаз, тени объёма) сохраняются.
-  Часть самой мелкой текстуры (поры, зерно) возвращается, поэтому кожа не становится пластиковой;
-  поправка яркости одинакова для всех каналов, оттенок кожи не меняется.
-* Маска: овал лица без края, без глаз, бровей, губ и ноздрей; пряди волос исключаются;
-  мягкий край идёт только внутрь лица. Маска строится по лицу каждого кадра — эффект следует за головой.
-* Если включены обе функции, сначала убираются точки, затем сглаживается кожа.
-* Знаковая арифметика сделана двумя маленькими `CIColorKernel` (исходник CIKL; Xcode покажет
-  предупреждение об устаревшем API, на iOS 16–18 работает).
-* Сила и параметры — `SkinSmoother.Settings`.
+## Status
 
-### Цветовой фильтр и ряд фильтров у кнопки съёмки
+A design prototype. The web preview used to tune the look is kept separately and is not part of this repository.
+Tools, the 24-hour timer, Instagram and other secondary buttons on the caption screen and the chat list are drawn
+but have no actions yet.
 
-- `FaceTrackingCore/ColorLookFilter.swift` — «Фильтр 1»: тёплые розово-красные тона, губы ярче без отдельной маски,
-  тени чуть уходят в тёмно-зелёный. Матрица 3×3 + тоновые кривые, собранные в одну `CIColorCube` 32³;
-  `intensity` (0…1) — сила эффекта (на экран вынесем позже). Применяется последним, после ретуши кожи, и попадает в снимок.
-- `CameraScreenUI/FilterCarousel.swift` — ряд у кнопки съёмки по скриншотам: без фильтра в центре обычная кнопка,
-  справа кружки фильтров 44 pt (шаг 85.5 pt); выбранный фильтр встаёт в кнопку (белое кольцо 3.4 pt, кружок 60 pt),
-  слева — полупрозрачная кнопка «без фильтра» (иконка `tg_filter_none` = ban.svg). Прокрутка пальцем с доводкой,
-  нажатие на кружок — выбор, на центр — снимок. Вместо превью фильтра пока цветной кружок.
-- `CameraController.selectFilter(_:)` / `selectedFilter`; в `TelegramCameraScreen` — `selectedFilter` и `onSelectFilter`.
-- `CameraScreenUI/FilterStrengthSlider.swift` — вертикальный ползунок силы фильтра справа по центру камеры
-  (по видео IMG_4771): полоса 6 pt, белый бегунок 24×37 pt, при касании — стеклянный пузырь 36×58 pt с линзой ×1.5,
-  жёлтое заполнение #FECD00, без подписей. Виден только с выбранным фильтром; `CameraController.filterStrength` → `ColorLookFilter.intensity`.
+## License
 
-## Куда добавлять AR-маски и эффекты
-
-* **Данные:** `CameraController.result` (`@Published FaceTrackingResult`) — рамка, центр, углы головы
-  и ключевые точки для каждого кадра.
-* **Координаты на экране:** `AspectFillMapping(imageSize:viewSize:)` переводит точки кадра в точки
-  видеоповерхности (кадр показан с заполнением).
-* **Слой:** у `TelegramCameraScreen` есть слот `overlay`, он лежит поверх видео и обрезается по форме
-  области камеры. Сейчас там отладочный `FaceOverlayView`; маска встаёт на его место или рядом.
-* **ARKit:** если понадобятся 3D-маски с глубиной, `ARFaceTrackingConfiguration` (TrueDepth) можно
-  подключить как ещё один источник рядом с `CaptureFrameSource`, не трогая экран.
-
-## Вёрстка
-
-Размеры сняты по пикселям со скриншота (1179 × 2556 px = 393 × 852 pt @3x) и собраны в
-`CameraScreenMetrics.swift`. Отличия от референса: миниатюра галереи — серый круг (картинку можно
-передать параметром `galleryThumbnail`); перечёркивание вспышки дорисовано кодом, потому что
-в 3.svg его нет; иконка смены камеры повёрнута, чтобы стрелки шли как на скриншоте.
-
-## Тесты
-
-`FaceTrackingKit/Tests`: открыть `FaceTrackingKit/Package.swift` в Xcode, выбрать iOS-симулятор, ⌘U.
-
-### Съёмка и экран после съёмки
-
-* Кнопка спуска делает снимок последнего показанного кадра (вместе с включёнными эффектами).
-  Снимок хранится только в памяти (`CameraController.capturedImage`) и на устройство не сохраняется.
-* Анимация по присланному видео (`CapturePhase`): камера мгновенно темнеет, кольцо кнопки исчезает,
-  белый круг за 133 мс сжимается в серую точку, затемнение уходит за 230 мс; через ~0,55 с кнопки камеры
-  растворяются с размытием, через ~0,8 с появляется экран описания (220 мс).
-* Экран после съёмки (`CaptureEditorBar`) по присланному скриншоту и иконкам: поле «Add a caption...»
-  (можно ввести текст) с иконкой «24», Instagram, «назад», инструменты (рисование, текст, стикер,
-  настройки) и NEXT. «Назад» и крестик возвращают к камере. Инструменты, «24», Instagram и NEXT
-  пока только нарисованы, без действий.
-
-### Окно «Share Story»
-
-* NEXT на экране после съёмки открывает окно снизу (`ShareStorySheet`), свёрстанное по скриншоту;
-  раздел «Post story as» с аккаунтом убран, остальное поднято на 112 pt. Экран под окном уходит назад
-  (масштаб 0.93) и темнеет, сверху видна его полоска.
-* Выбор «кто видит» и два переключателя работают внутри окна; «exclude people», «edit list», «choose»,
-  «Select people» пока без действий. Крестик или тап по затемнению закрывают окно, «Post Story» закрывает
-  окно, и под ним появляется список чатов (снимок нигде не сохраняется).
-* Тема окна по умолчанию светлая (`ShareStorySheet(theme: .light)`): фон #EFEFF3, белые карточки, разделители
-  #C8C7CB, серые подписи #6D6D71, синий #3B86F7, переключатель #65C466 — цвета со светлого скриншота
-  настроек Telegram. Прежняя тёмная тема осталась: `theme: .dark`.
-
-### Экран «Chats» после «Post Story»
-
-* Крестик на живой камере (ничего не снято) закрывает камеру и открывает чаты: без «My Story», поиск и чаты на
-  исходных местах; если история уже выложена — «My Story» сразу с полным кольцом (`CameraController.closeCamera()`).
-* `ChatsScreen` свёрстан по скриншоту IMG_4764 (светлая тема): Edit, заголовок, кнопки новой истории и нового
-  сообщения, поиск, два чата, нижняя панель вкладок. Иконки — присланные SVG (`tg_chats_*`), фото аватара —
-  присланное (`chats_avatar_pavel`).
-* Анимированные стикеры у имён и в сообщениях — присланные .tgs, распакованные в Lottie JSON
-  (`Resources/Stickers`), проигрываются через пакет lottie-ios (`lottie-spm`, Xcode скачает его сам).
-* Над поиском — аватар «моей истории» с кольцом загрузки по видео IMG_4755: короткая дуга крутится
-  (подпись «Uploading…»), по окончании дорастает до полного градиентного кольца, аватар пружинит (×1.078)
-  и подпись меняется на «My Story». Поиск и чаты сдвинуты вниз на 93 pt.
-* «Post Story»: окно уезжает вниз, список чатов проявляется под ним (0.35 с). Кнопка новой истории
-  (кружок с плюсом) возвращает к камере. Нажатие на «My Story» открывает просмотр своей истории (`StoryViewer`):
-  снятое фото, чёрный градиент сверху, полоска прогресса 5 с, «Your story» / «just now», «No views yet»; фото только в памяти. Остальные кнопки и вкладки пока только для вида.
+The source code is released under the [MIT License](LICENSE).
